@@ -1,6 +1,6 @@
 # contingency-dsl2procedure
 
-:jp: [日本語版 README](README.ja.md)
+:jp: [日本語版 README](https://github.com/OperantKit/contingency-dsl2procedure/blob/main/README.ja.md)
 
 contingency-dsl2procedure writes the Procedure paragraph of a Method section from a schedule of reinforcement, in the English style of the *Journal of the Experimental Analysis of Behavior* (JEAB) or in Japanese in the style of the Japanese Association for Behavior Analysis (J-ABA). When the schedule carries annotations, it also writes the Subjects and Apparatus paragraphs. It takes the parsed form of a [contingency-dsl](https://github.com/OperantKit/contingency-dsl) expression, so in [OperantKit](https://github.com/OperantKit) the expression that runs the session is the same one that produces its description.
 
@@ -12,10 +12,10 @@ contingency-dsl2procedure writes the Procedure paragraph of a Method section fro
 
 ## Installation
 
-Python 3.11 or newer. The package is not on PyPI yet; install it from GitHub:
+Python 3.11 or newer. Install from PyPI. The distribution is named `operantkit-contingency-dsl2procedure`; the import name is `contingency_dsl2procedure`:
 
 ```bash
-pip install git+https://github.com/OperantKit/contingency-dsl2procedure
+pip install operantkit-contingency-dsl2procedure
 ```
 
 It has no dependencies. To write schedules as text rather than as dictionaries, also install the parser [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py): `pip install operantkit-contingency-dsl-py`.
@@ -102,7 +102,7 @@ python -m venv .venv
 .venv/bin/python -m pytest -q
 ```
 
-The tests build the dictionaries directly and do not need contingency-dsl-py. `tests/test_conformance_smoke.py` also compiles the [contingency-dsl](https://github.com/OperantKit/contingency-dsl) test cases when a contingency-dsl clone sits next to this one; otherwise it is skipped. Every `python` block in this README and in `README.ja.md` is run by `tests/test_readme_examples.py`. Notes for AI coding agents are in [AGENTS.md](AGENTS.md).
+The tests build the dictionaries directly and do not need contingency-dsl-py. `tests/test_conformance_smoke.py` also compiles the [contingency-dsl](https://github.com/OperantKit/contingency-dsl) test cases when a contingency-dsl clone sits next to this one; otherwise it is skipped. Every `python` block in this README and in `README.ja.md` is run by `tests/test_readme_examples.py`. Notes for AI coding agents are in [AGENTS.md](https://github.com/OperantKit/contingency-dsl2procedure/blob/main/AGENTS.md).
 
 ## References
 
@@ -110,4 +110,4 @@ The tests build the dictionaries directly and do not need contingency-dsl-py. `t
 
 ## Citation and license
 
-Cite this package with [CITATION.cff](CITATION.cff). MIT License; see [LICENSE](LICENSE).
+Cite this package with [CITATION.cff](https://github.com/OperantKit/contingency-dsl2procedure/blob/main/CITATION.cff). MIT License; see [LICENSE](https://github.com/OperantKit/contingency-dsl2procedure/blob/main/LICENSE).

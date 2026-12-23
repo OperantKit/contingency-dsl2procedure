@@ -7,7 +7,7 @@ contingency-dsl2procedure is part of OperantKit, a set of Python/Rust packages f
 ## Install
 
 ```bash
-pip install git+https://github.com/OperantKit/contingency-dsl2procedure
+pip install operantkit-contingency-dsl2procedure
 ```
 
 ## Minimal example
@@ -43,5 +43,5 @@ print([ref.key for ref in method.references])  # ['fleshler_hoffman_1962', 'herr
 
 - [contingency-dsl](https://github.com/OperantKit/contingency-dsl): the schedule language specification and its AST schema
 - [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py): parses DSL text into the AST dict this package reads
-- [contingency-procedure2dsl](https://github.com/OperantKit/contingency-procedure2dsl): the reverse direction, Method-section text to AST (`pip install git+https://github.com/OperantKit/contingency-procedure2dsl`)
+- [contingency-procedure2dsl](https://github.com/OperantKit/contingency-procedure2dsl): the reverse direction, Method-section text to AST (`pip install operantkit-contingency-procedure2dsl`)
 - [contingency-py](https://github.com/OperantKit/contingency-py): runs the same schedule as a reinforcement schedule engine

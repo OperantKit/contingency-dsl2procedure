@@ -3,7 +3,7 @@ requires = ["hatchling", "hatch-vcs"]
 build-backend = "hatchling.build"
 
 [project]
-name = "contingency-dsl2procedure"
+name = "operantkit-contingency-dsl2procedure"
 dynamic = ["version"]
 description = "Compiler from contingency-dsl AST to academic paper Method sections (JEAB/JABA style)."
 readme = "README.md"
@@ -16,6 +16,10 @@ test = ["pytest>=8", "pytest-cov"]
 
 [project.scripts]
 contingency-dsl2procedure = "contingency_dsl2procedure.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/OperantKit"
+Repository = "https://github.com/OperantKit/contingency-dsl2procedure"
 
 [tool.hatch.version]
 source = "vcs"

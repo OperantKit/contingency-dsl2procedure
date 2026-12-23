@@ -1,6 +1,6 @@
 # contingency-dsl2procedure
 
-:gb: [English README](README.md)
+:gb: [English README](https://github.com/OperantKit/contingency-dsl2procedure/blob/main/README.md)
 
 contingency-dsl2procedure は、強化スケジュールから方法セクション (Method 節) の Procedure の段落を書きます。英語は *Journal of the Experimental Analysis of Behavior*(JEAB) の書き方、日本語は日本行動分析学会 (J-ABA) の書き方です。スケジュールにアノテーションがあれば、Subjects と Apparatus の段落も書きます。入力は [contingency-dsl](https://github.com/OperantKit/contingency-dsl) の式を構文解析した結果なので、[OperantKit](https://github.com/OperantKit) では、セッションを動かす式とその記述を生む式が同じものになります。
 
@@ -12,10 +12,10 @@ contingency-dsl2procedure は、強化スケジュールから方法セクショ
 
 ## インストール
 
-Python 3.11 以上が必要です。パッケージはまだ PyPI に登録されていないので、GitHub から入れます。
+Python 3.11 以上が必要です。PyPI から入れます。配布名は `operantkit-contingency-dsl2procedure`、import 名は `contingency_dsl2procedure` です。
 
 ```bash
-pip install git+https://github.com/OperantKit/contingency-dsl2procedure
+pip install operantkit-contingency-dsl2procedure
 ```
 
 依存パッケージはありません。スケジュールを辞書ではなくテキストで書くには、パーサ [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) も入れます: `pip install operantkit-contingency-dsl-py`。
@@ -102,7 +102,7 @@ python -m venv .venv
 .venv/bin/python -m pytest -q
 ```
 
-テストは辞書を直接組み立てるので、contingency-dsl-py は要りません。`tests/test_conformance_smoke.py` は、隣に [contingency-dsl](https://github.com/OperantKit/contingency-dsl) の clone があればそのテストケースも変換し、無ければ飛ばされます。この README と `README.md` の `python` ブロックは、すべて `tests/test_readme_examples.py` で実行されます。AI のコーディングエージェント向けの説明は [AGENTS.md](AGENTS.md) にあります。
+テストは辞書を直接組み立てるので、contingency-dsl-py は要りません。`tests/test_conformance_smoke.py` は、隣に [contingency-dsl](https://github.com/OperantKit/contingency-dsl) の clone があればそのテストケースも変換し、無ければ飛ばされます。この README と `README.md` の `python` ブロックは、すべて `tests/test_readme_examples.py` で実行されます。AI のコーディングエージェント向けの説明は [AGENTS.md](https://github.com/OperantKit/contingency-dsl2procedure/blob/main/AGENTS.md) にあります。
 
 ## 参考文献
 
@@ -110,4 +110,4 @@ python -m venv .venv
 
 ## 引用とライセンス
 
-このパッケージを引用するときは [CITATION.cff](CITATION.cff) を使ってください。MIT License です。[LICENSE](LICENSE) を参照してください。
+このパッケージを引用するときは [CITATION.cff](https://github.com/OperantKit/contingency-dsl2procedure/blob/main/CITATION.cff) を使ってください。MIT License です。[LICENSE](https://github.com/OperantKit/contingency-dsl2procedure/blob/main/LICENSE) を参照してください。
