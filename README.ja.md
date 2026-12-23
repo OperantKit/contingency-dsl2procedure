@@ -18,7 +18,7 @@ Python 3.11 以上が必要です。パッケージはまだ PyPI に登録さ�
 pip install git+https://github.com/OperantKit/contingency-dsl2procedure
 ```
 
-依存パッケージはありません。スケジュールを辞書ではなくテキストで書くには、パーサ [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) も入れます: `pip install git+https://github.com/OperantKit/contingency-dsl-py`。
+依存パッケージはありません。スケジュールを辞書ではなくテキストで書くには、パーサ [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py) も入れます: `pip install operantkit-contingency-dsl-py`。
 
 ## 例
 

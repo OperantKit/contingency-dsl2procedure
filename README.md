@@ -18,7 +18,7 @@ Python 3.11 or newer. The package is not on PyPI yet; install it from GitHub:
 pip install git+https://github.com/OperantKit/contingency-dsl2procedure
 ```
 
-It has no dependencies. To write schedules as text rather than as dictionaries, also install the parser [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py): `pip install git+https://github.com/OperantKit/contingency-dsl-py`.
+It has no dependencies. To write schedules as text rather than as dictionaries, also install the parser [contingency-dsl-py](https://github.com/OperantKit/contingency-dsl-py): `pip install operantkit-contingency-dsl-py`.
 
 ## Example
 
