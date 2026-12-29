@@ -61,14 +61,35 @@ class TestPR:
 
 # === Lag ===
 
-class TestLag:
-    def test_lag5_jeab(self) -> None:
-        m = compile_method(_program({"type": "Modifier", "modifier": "Lag", "length": 5}))
-        assert "Lag 5" in m.procedure
+def _lag(value: float, length: int) -> dict:
+    return {"type": "Modifier", "modifier": "Lag", "value": value, "length": length}
 
-    def test_lag_jaba(self) -> None:
-        m = compile_method(_program({"type": "Modifier", "modifier": "Lag", "length": 3}), style="jaba")
-        assert "Lag 3" in m.procedure
+
+class TestLag:
+    def test_single_response_jeab(self) -> None:
+        m = compile_method(_program(_lag(5.0, 1)))
+        assert m.procedure == "Responses were reinforced under a Lag 5 schedule."
+
+    def test_single_response_jaba(self) -> None:
+        m = compile_method(_program(_lag(3.0, 1)), style="jaba")
+        assert m.procedure == "Lag 3スケジュールに従って反応が強化された。"
+
+    def test_lag_and_sequence_length_jeab(self) -> None:
+        m = compile_method(_program(_lag(8.0, 4)))
+        assert m.procedure == (
+            "Responses were reinforced under a Lag 8 schedule "
+            "with sequences of 4 responses."
+        )
+
+    def test_lag_and_sequence_length_jaba(self) -> None:
+        m = compile_method(_program(_lag(8.0, 4)), style="jaba")
+        assert m.procedure == (
+            "Lag 8スケジュール（4反応を1系列とする）に従って反応が強化された。"
+        )
+
+    def test_lag_zero_is_kept(self) -> None:
+        m = compile_method(_program(_lag(0.0, 1)))
+        assert "a Lag 0 schedule" in m.procedure
 
 
 # === Sidman avoidance ===

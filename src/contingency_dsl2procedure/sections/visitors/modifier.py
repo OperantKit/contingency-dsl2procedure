@@ -129,12 +129,18 @@ def _pr(node: ScheduleNode, style: Style, refs: ReferenceCollector | None) -> st
 
 
 def _lag(node: ScheduleNode, style: Style, refs: ReferenceCollector | None) -> str:
+    # ``value`` is n, the number of preceding sequences the current one must
+    # differ from; ``length`` is the number of responses in one sequence.
+    n = fmt_val(node.get("value"))
+    name = f"Lag {n}" if n else "Lag"
     length = int(node.get("length", 1))
     if refs is not None:
         refs.cite_if_known("page_neuringer_1985")
     if style.locale == "ja":
-        return f"Lag {length}スケジュールに従って反応が強化された。"
-    return f"Responses were reinforced under a Lag {length} schedule."
+        sequence = f"（{length}反応を1系列とする）" if length != 1 else ""
+        return f"{name}スケジュール{sequence}に従って反応が強化された。"
+    sequence = f" with sequences of {length} responses" if length != 1 else ""
+    return f"Responses were reinforced under a {name} schedule{sequence}."
 
 
 def _pctl(node: ScheduleNode, style: Style, refs: ReferenceCollector | None) -> str:

@@ -13,6 +13,8 @@ type, plus a respondent module). This module handles:
 
 from __future__ import annotations
 
+import re
+
 from ..ast_types import (
     PhaseNode,
     PhaseSequenceNode,
@@ -173,6 +175,23 @@ def _render_phase_sequence(
     return " ".join([s for s in sentences if s])
 
 
+# Words the visitors open a sentence with. Anything else at the start of a
+# sentence (a stimulus name such as "CS1", "Pavlovian") keeps its case. "A" is
+# also a common stimulus name, so it is an article only when no verb or
+# conjunction follows.
+_SENTENCE_OPENER = re.compile(
+    r"(?:Responses|Each|The|An|Conditioned stimuli|Differential conditioning"
+    r"|A(?! (?:served|was|were|and)\b))(?= )"
+)
+
+
+def _continue_sentence(sentence: str) -> str:
+    """Lowercase the opening word so the text can follow "In the X phase,"."""
+    if _SENTENCE_OPENER.match(sentence):
+        return sentence[0].lower() + sentence[1:]
+    return sentence
+
+
 def _describe_phase(
     phase: PhaseNode, index: int, style: Style,
     refs: ReferenceCollector | None,
@@ -198,8 +217,7 @@ def _describe_phase(
             first_mention=(index == 0), bindings=bindings,
         )
         if desc:
-            # Strip leading style framing so it reads naturally after "In the X phase,"
-            parts.append(desc)
+            parts.append(desc if style.locale == "ja" else _continue_sentence(desc))
 
     # Phase-level annotations
     anns_sentences = []
