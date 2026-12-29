@@ -90,6 +90,7 @@ contingency-dsl2procedure ast.json --style jaba --output method.md
 
 - 入力は構文解析済みの辞書です。このパッケージはスケジュールのテキストを読まないので、それには contingency-dsl-py を使います。
 - 複合スケジュールの中で、状態を持つスケジュール (調整、連動)、嫌悪性の手続き、`let` で名前を付けたスケジュールが成分になっていると、その成分は文から抜け落ちます。例えば `Mult(Interlock(R0=300, T=10min), EXT)` からは「Responses were reinforced under a multiple  extinction schedule.」が出力されます。
+- import したモジュールが定義するスケジュール (`import M` の後の `M.Name(...)`) は、内容を知っているのがモジュールだけなので、`UnsupportedModuleError` で断ります。
 - 書くのは、式とそのアノテーションに書かれていることだけです。Method 節に必要なそれ以外のことは、手で書き足す必要があります。
 
 ## 開発に参加する人へ

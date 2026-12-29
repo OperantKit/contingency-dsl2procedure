@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Sequence
 
-from .compiler import compile_method, compile_paper
+from .compiler import UnsupportedModuleError, compile_method, compile_paper
 from .model import MethodSection
 from .style import STYLES, get_style
 
@@ -137,14 +137,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("error: AST root must be a dict with a 'type' field", file=sys.stderr)
         return EXIT_AST
 
-    if ast.get("type") == "Paper" and args.all_experiments:
-        text = _render_paper(
-            ast, style_name=args.style, heading_level=args.heading_level
-        )
-    else:
-        text = _render_single(
-            ast, style_name=args.style, heading_level=args.heading_level
-        )
+    render = (
+        _render_paper
+        if ast.get("type") == "Paper" and args.all_experiments
+        else _render_single
+    )
+    try:
+        text = render(ast, style_name=args.style, heading_level=args.heading_level)
+    except UnsupportedModuleError as e:
+        print(f"error: {e}", file=sys.stderr)
+        return EXIT_AST
 
     if args.output is None:
         sys.stdout.write(text)

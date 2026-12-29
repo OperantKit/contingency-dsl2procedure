@@ -11,7 +11,7 @@ except ImportError:  # source checkout without build-time hatch-vcs hook
     __version__ = "0.0.0+unknown"
     __version_tuple__ = (0, 0, 0, "unknown")
 
-from .compiler import compile_method, compile_paper
+from .compiler import UnsupportedModuleError, compile_method, compile_paper
 from .model import MethodSection
 from .references import (
     Reference,
@@ -33,6 +33,7 @@ __all__ = [
     # Version
     "__version__",
     # Compiler
+    "UnsupportedModuleError",
     "compile_method",
     "compile_paper",
     # Model

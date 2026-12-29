@@ -27,6 +27,28 @@ from .sections import render_apparatus, render_procedure, render_subjects
 from .style import JEAB, Style, get_style
 
 
+class UnsupportedModuleError(ValueError):
+    """The AST has a schedule defined by an imported module.
+
+    What it does is known only to the module, so no text can be written.
+    """
+
+
+def _refuse_module_schedules(node: object) -> None:
+    """Raise if there is an ``ExtensionCall`` anywhere in ``node``."""
+    if isinstance(node, dict):
+        if node.get("type") == "ExtensionCall":
+            raise UnsupportedModuleError(
+                f"{node.get('module')}.{node.get('name')} is defined by the module "
+                f"{node.get('module')}, which contingency-dsl2procedure does not know"
+            )
+        for value in node.values():
+            _refuse_module_schedules(value)
+    elif isinstance(node, list):
+        for value in node:
+            _refuse_module_schedules(value)
+
+
 def compile_method(
     ast: RootNode | dict,
     *,
@@ -43,7 +65,11 @@ def compile_method(
 
     Returns:
         MethodSection with subjects, apparatus, procedure, and references.
+
+    Raises:
+        UnsupportedModuleError: A schedule is defined by an imported module.
     """
+    _refuse_module_schedules(ast)
     if isinstance(style, str):
         style = get_style(style)
 
@@ -62,7 +88,9 @@ def compile_paper(
     """Compile a Paper node to (label, MethodSection) tuples, one per Experiment.
 
     For non-Paper inputs, returns a single-element list with label=\"\".
+    Raises UnsupportedModuleError as ``compile_method`` does.
     """
+    _refuse_module_schedules(ast)
     if isinstance(style, str):
         style = get_style(style)
     if not isinstance(ast, dict):

@@ -5,7 +5,8 @@ and runs it through ``compile_method`` with both JEAB and JABA styles.
 
 Two invariants are checked:
 
-1. The compiler must never raise for a conformant expected AST.
+1. The compiler must never raise for a conformant expected AST, except for
+   a schedule defined by an imported module: it must refuse that one.
 2. When the expected AST is a program-like root (``Program`` /
    ``Experiment`` / ``Paper`` / ``PhaseSequence``), the compiled
    ``MethodSection`` must contain non-empty prose in at least one of
@@ -25,7 +26,7 @@ from pathlib import Path
 
 import pytest
 
-from contingency_dsl2procedure import compile_method
+from contingency_dsl2procedure import UnsupportedModuleError, compile_method
 
 _REPO = Path(__file__).resolve().parents[2]
 _CONFORMANCE_DIR = _REPO / "contingency-dsl" / "conformance"
@@ -70,6 +71,10 @@ def test_fixture_compiles_without_error(fid: str, ast: dict) -> None:
     procedure). Non-program fixtures (e.g. representation records)
     are only checked for non-raising behavior.
     """
+    if '"type": "ExtensionCall"' in json.dumps(ast):
+        with pytest.raises(UnsupportedModuleError):
+            compile_method(ast)
+        return
     method_en = compile_method(ast, style="jeab")
     method_ja = compile_method(ast, style="jaba")
     assert method_en is not None

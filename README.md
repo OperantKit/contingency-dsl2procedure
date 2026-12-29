@@ -90,6 +90,7 @@ contingency-dsl2procedure ast.json --style jaba --output method.md
 
 - The input is the parsed dictionary. This package does not read schedule text; use contingency-dsl-py for that.
 - Inside a compound schedule, a component that is a stateful schedule (adjusting, interlocking), an aversive procedure, or a name bound with `let` is left out of the sentence. For example, `Mult(Interlock(R0=300, T=10min), EXT)` gives "Responses were reinforced under a multiple  extinction schedule."
+- A schedule defined by an imported module (`import M`, then `M.Name(...)`) is refused with `UnsupportedModuleError`, because only the module knows what it does.
 - It writes only what the expression and its annotations state. Anything else that belongs in the Method section has to be added by hand.
 
 ## For contributors
