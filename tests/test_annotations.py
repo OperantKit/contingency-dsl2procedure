@@ -49,6 +49,12 @@ class TestSubjectsJEAB:
         assert "23 hr" in method.subjects
         assert "food deprivation" in method.subjects
 
+    def test_deprivation_states_no_body_weight(self) -> None:
+        # @deprivation gives hours and a target; it says nothing of weight.
+        method = compile_method(_full_program())
+        assert "%" not in method.subjects
+        assert "weight" not in method.subjects
+
     def test_naive(self) -> None:
         method = compile_method(_full_program())
         assert "experimentally naive" in method.subjects
@@ -73,6 +79,11 @@ class TestSubjectsJABA:
     def test_deprivation_ja(self) -> None:
         method = compile_method(_full_program(), style="jaba")
         assert "23時間" in method.subjects
+
+    def test_deprivation_states_no_body_weight_ja(self) -> None:
+        method = compile_method(_full_program(), style="jaba")
+        assert "%" not in method.subjects
+        assert "体重" not in method.subjects
 
     def test_naive_ja(self) -> None:
         method = compile_method(_full_program(), style="jaba")

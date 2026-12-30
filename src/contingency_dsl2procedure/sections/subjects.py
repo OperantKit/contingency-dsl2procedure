@@ -121,13 +121,11 @@ def _build_deprivation_sentence(dep: dict, style: Style) -> str:
     h = int(hours) if float(hours) == int(hours) else hours
     if style.locale == "ja":
         return (
-            f"各セッションの約{h}時間前から{target}摂取を制限し、"
-            f"自由摂食時体重の約80%に維持した。"
+            f"各セッションの約{h}時間前から{target}摂取を制限した。"
         )
     return (
-        f"They were maintained at approximately 80% of their free-feeding "
-        f"weights by {target} deprivation for approximately {h} hr "
-        f"before each session."
+        f"They were maintained on {target} deprivation for approximately "
+        f"{h} hr before each session."
     )
 
 
