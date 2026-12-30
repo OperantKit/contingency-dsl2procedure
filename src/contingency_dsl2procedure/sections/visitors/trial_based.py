@@ -75,7 +75,8 @@ def _gonogo(
     )
     consequence = node.get("consequence", {})
     incorrect = node.get("incorrect", {"type": "Special", "kind": "EXT"})
-    false_alarm = node.get("falseAlarm")
+    # A false alarm follows ``incorrect`` unless it has a schedule of its own.
+    false_alarm = node.get("falseAlarm", incorrect)
     iti: float = node.get("ITI", 0)
     iti_unit: str = node.get("ITI_unit", "s")
 
@@ -83,19 +84,19 @@ def _gonogo(
     iti_str = format_duration(iti, iti_unit, style)
     consequence_str = _describe_consequence(consequence, style)
     incorrect_str = _describe_incorrect(incorrect, style)
-    false_alarm_str = (
-        _describe_incorrect(false_alarm, style) if false_alarm else ""
-    )
+    false_alarm_str = _describe_incorrect(false_alarm, style)
+    same = false_alarm == incorrect
 
     if style.locale == "ja":
         pieces = [
             "Go/NoGo 弁別手続きを使用した。",
             f"Go 試行では{rw_str}の反応ウィンドウ内の反応に対して{consequence_str}。",
         ]
-        if false_alarm_str:
-            pieces.append(f"NoGo 試行での反応には{false_alarm_str}。")
-        else:
+        if same:
             pieces.append(f"誤反応（見逃し／誤警報）に対しては{incorrect_str}。")
+        else:
+            pieces.append(f"NoGo 試行での反応（誤警報）に対しては{false_alarm_str}。")
+            pieces.append(f"Go 試行での無反応（見逃し）に対しては{incorrect_str}。")
         pieces.append(f"試行間間隔は{iti_str}であった。")
         return "".join(pieces)
 
@@ -106,12 +107,15 @@ def _gonogo(
             f"{consequence_str}."
         ),
     ]
-    if false_alarm_str:
+    if same:
+        pieces_en.append(f"Misses and false alarms {incorrect_str}.")
+    else:
         pieces_en.append(
             f"Responses on NoGo trials (false alarms) {false_alarm_str}."
         )
-    else:
-        pieces_en.append(f"Misses and false alarms {incorrect_str}.")
+        pieces_en.append(
+            f"Go trials without a response (misses) {incorrect_str}."
+        )
     pieces_en.append(
         f"A {iti_str} inter-trial interval separated successive trials."
     )
@@ -156,7 +160,8 @@ def _describe_incorrect(node: ScheduleNode, style: Style) -> str:
         return "produced a reinforcer (continuous reinforcement)"
     sched = format_component(node, style=style, first_mention=False)
     domain = node.get("domain", "")
-    if domain == "T":
+    # A fixed time after an error is a timeout; the engines reject VT and RT.
+    if domain == "T" and node.get("dist") == "F":
         dur = format_duration(node.get("value", 0), node.get("time_unit", "s"), style)
         if style.locale == "ja":
             return f"{dur}のタイムアウトが設定された"
