@@ -5,7 +5,7 @@ from __future__ import annotations
 from ...ast_types import ScheduleNode
 from ...references import ReferenceCollector
 from ...style import Style
-from ._common import decorate_leaf, fmt_val, format_component, format_duration
+from ._common import decorate_leaf, format_component, format_duration, has_attached
 
 
 def visit_trial_based(
@@ -133,39 +133,50 @@ def _spell_comparisons(n: int, style: Style) -> str:
 
 
 def _describe_consequence(node: ScheduleNode, style: Style) -> str:
-    kind = node.get("kind", "") if node.get("type") == "Special" else ""
-    if kind == "CRF":
-        if style.locale == "ja":
-            return "強化子が呈示された（連続強化）"
-        return "produced a reinforcer (continuous reinforcement)"
-    if kind == "EXT":
-        if style.locale == "ja":
-            return "プログラムされた結果は呈示されなかった（消去）"
-        return "had no programmed consequences (extinction)"
+    plain = _describe_plain(node, style)
+    if plain:
+        return plain
     sched = format_component(node, style=style, first_mention=False)
     if style.locale == "ja":
         return f"{sched}スケジュールに従って強化された"
-    return f"were reinforced under a {sched} schedule"
+    return f"were reinforced under {_article(sched)} {sched} schedule"
 
 
 def _describe_incorrect(node: ScheduleNode, style: Style) -> str:
-    kind = node.get("kind", "") if node.get("type") == "Special" else ""
-    if kind == "EXT":
-        if style.locale == "ja":
-            return "プログラムされた結果は呈示されなかった（消去）"
-        return "had no programmed consequences (extinction)"
-    if kind == "CRF":
-        if style.locale == "ja":
-            return "強化子が呈示された（連続強化）"
-        return "produced a reinforcer (continuous reinforcement)"
-    sched = format_component(node, style=style, first_mention=False)
-    domain = node.get("domain", "")
+    plain = _describe_plain(node, style)
+    if plain:
+        return plain
     # A fixed time after an error is a timeout; the engines reject VT and RT.
-    if domain == "T" and node.get("dist") == "F":
+    if (
+        node.get("domain") == "T"
+        and node.get("dist") == "F"
+        and not has_attached(node)
+    ):
         dur = format_duration(node.get("value", 0), node.get("time_unit", "s"), style)
         if style.locale == "ja":
             return f"{dur}のタイムアウトが設定された"
         return f"were followed by a {dur} timeout"
+    sched = format_component(node, style=style, first_mention=False)
     if style.locale == "ja":
         return f"{sched}スケジュールが適用された"
-    return f"were followed by a {sched} schedule"
+    return f"were followed by {_article(sched)} {sched} schedule"
+
+
+def _describe_plain(node: ScheduleNode, style: Style) -> str:
+    """``CRF`` and ``EXT`` with nothing attached; empty for any other schedule."""
+    if node.get("type") != "Special" or has_attached(node):
+        return ""
+    kind = node.get("kind", "")
+    if kind == "CRF":
+        if style.locale == "ja":
+            return "強化子が呈示された（連続強化）"
+        return "produced a reinforcer (continuous reinforcement)"
+    if kind == "EXT":
+        if style.locale == "ja":
+            return "プログラムされた結果は呈示されなかった（消去）"
+        return "had no programmed consequences (extinction)"
+    return ""
+
+
+def _article(name: str) -> str:
+    return "an" if name.startswith(("exponential", "extinction")) else "a"

@@ -11,7 +11,7 @@ from __future__ import annotations
 from ...ast_types import ScheduleNode
 from ...references import ReferenceCollector
 from ...style import Style
-from ._common import decorate_leaf, fmt_val, format_component
+from ._common import decorate_leaf, fmt_val, format_component, pr_parts
 
 
 def visit_modifier(
@@ -84,48 +84,17 @@ def _dr(node: ScheduleNode, style: Style, refs: ReferenceCollector | None) -> st
 
 
 def _pr(node: ScheduleNode, style: Style, refs: ReferenceCollector | None) -> str:
-    step = node.get("pr_step", "linear")
-    start = node.get("pr_start")
-    increment = node.get("pr_increment")
-    ratio = node.get("pr_ratio")
-
-    if refs is not None and step == "hodos":
+    if refs is not None and node.get("pr_step") == "hodos":
         refs.cite_if_known("hodos_1961")
 
-    step_names_en = {
-        "linear": "linear", "hodos": "Hodos",
-        "exponential": "exponential", "geometric": "geometric",
-    }
-    step_names_ja = {
-        "linear": "線形", "hodos": "Hodos",
-        "exponential": "指数", "geometric": "幾何",
-    }
-    step_name = (
-        step_names_ja.get(step, step)
-        if style.locale == "ja"
-        else step_names_en.get(step, step)
-    )
-    params_parts: list[str] = []
-    if start is not None:
-        params_parts.append(
-            f"開始値={fmt_val(start)}" if style.locale == "ja"
-            else f"start={fmt_val(start)}"
-        )
-    if increment is not None:
-        params_parts.append(
-            f"増分={fmt_val(increment)}" if style.locale == "ja"
-            else f"step={fmt_val(increment)}"
-        )
-    if ratio is not None:
-        params_parts.append(
-            f"比率={fmt_val(ratio)}" if style.locale == "ja"
-            else f"ratio={fmt_val(ratio)}"
-        )
-    params_str = f" ({', '.join(params_parts)})" if params_parts else ""
-
+    step_name, params_str = pr_parts(node, style)
     if style.locale == "ja":
         return f"{step_name}漸進比率スケジュール{params_str}に従って反応が強化された。"
-    return f"Responses were reinforced under a {step_name} progressive-ratio schedule{params_str}."
+    article = "an" if step_name == "exponential" else "a"
+    return (
+        f"Responses were reinforced under {article} {step_name} "
+        f"progressive-ratio schedule{params_str}."
+    )
 
 
 def _lag(node: ScheduleNode, style: Style, refs: ReferenceCollector | None) -> str:
