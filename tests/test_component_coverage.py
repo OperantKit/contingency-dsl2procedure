@@ -71,6 +71,11 @@ COMPONENTS = [
         "誤警報: 10-sのタイムアウト、試行間間隔 6-s）",
     ),
     (
+        "Chain(FR5, Alt(FR10, FT30s))",
+        "(chained FR 5 (alternative FR 10 FT 30-s))",
+        "（連鎖 FR 5 （二択 FR 10 FT 30-s））",
+    ),
+    (
         "Conc(VI30s, FR5, COD=2s)",
         "(concurrent VI 30-s FR 5; 2-s changeover delay)",
         "（並立 VI 30-s FR 5、切替遅延 2-s）",
@@ -109,8 +114,8 @@ COMPONENTS = [
     ),
     (
         "Overlay(Conc(VI30s, VI60s), FR1, target=changeover)",
-        "(overlay concurrent VI 30-s VI 60-s FR 1; punishment of changeover responses only)",
-        "（重畳 並立 VI 30-s VI 60-s FR 1、罰は切替反応だけ）",
+        "(overlay (concurrent VI 30-s VI 60-s) FR 1; punishment of changeover responses only)",
+        "（重畳 （並立 VI 30-s VI 60-s） FR 1、罰は切替反応だけ）",
     ),
     (
         "Interpolate(FI15min, FI1min, count=16, onset=3min)",

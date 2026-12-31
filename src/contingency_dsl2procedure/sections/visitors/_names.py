@@ -57,13 +57,13 @@ def _component_name(
         )
         name = f"{comb} {parts}"
         params = _compound_params(node.get("params", {}) or {}, style)
+        if not alone:
+            # Without them, where the inner compound ends is ambiguous.
+            return _in_parentheses([name, *params], style)
         if not params:
             return name
-        if alone:
-            inside = _in_parentheses(params, style)
-            return f"{name}{inside}" if style.locale == "ja" else f"{name} {inside}"
-        # The parentheses show where the compound that has these ends.
-        return _in_parentheses([name, *params], style)
+        inside = _in_parentheses(params, style)
+        return f"{name}{inside}" if style.locale == "ja" else f"{name} {inside}"
     if node_type == "Special":
         kind = node.get("kind", "")
         return style.special_names.get(kind, kind)
@@ -116,7 +116,6 @@ def _modifier_name(node: ScheduleNode, style: Style, first_mention: bool) -> str
     if modifier == "Repeat":
         inner = format_component(
             node.get("inner", {}), style=style, first_mention=first_mention,
-            alone=True,
         )
         n = int(node.get("value", 1))
         if ja:
