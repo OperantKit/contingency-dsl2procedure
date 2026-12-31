@@ -74,7 +74,6 @@ print(compile_method(schedule, style="jaba").procedure)
 
 - 書くのは式と注釈にあることです。残りは手で書き足してください。
 - `@deprivation` から書くのは、制限した時間と対象です。体重は手で書き足してください。`@body_weight` は文に出ません。
-- 複合スケジュールの中では、文から抜ける成分があります。調整スケジュールと連動スケジュール、回避と逃避、`let` で付けた名前です。式と読み比べてください。
 - import したモジュールが定義するスケジュールは、`UnsupportedModuleError` で断ります。
 
 ## さらに詳しく

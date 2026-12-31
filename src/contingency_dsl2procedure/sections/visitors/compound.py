@@ -12,7 +12,8 @@ from ...ast_types import ScheduleNode
 from ...references import ReferenceCollector
 from ...style import Style
 from ...vocabulary import format_combinator
-from ._common import decorate_leaf, fmt_val, format_component, format_duration
+from ._common import decorate_leaf, fmt_val, format_duration
+from ._names import article, format_component
 
 
 def visit_compound(
@@ -58,6 +59,8 @@ def visit_compound(
     base = style.framing_reinforced.format(
         schedule=f"{comb_name} {components_str}"
     )
+    if style.locale != "ja":
+        base = base.replace(f" a {comb_name} ", f" {article(comb_name)} {comb_name} ", 1)
 
     sd_note = _sd_note(combinator, style)
     if sd_note:
@@ -119,8 +122,8 @@ def _visit_overlay(
 ) -> str:
     if len(components) < 2:
         return ""
-    baseline = format_component(components[0], style=style, first_mention=False)
-    punisher = format_component(components[1], style=style, first_mention=False)
+    baseline = format_component(components[0], style=style, alone=True)
+    punisher = format_component(components[1], style=style, alone=True)
     target = params.get("target", "all")
 
     if target == "changeover":
@@ -131,7 +134,7 @@ def _visit_overlay(
                 f"罰刺激が重畳された。"
             )
         return (
-            f"Responses were reinforced under a {baseline} schedule. "
+            f"Responses were reinforced under {article(baseline)} {baseline} schedule. "
             f"In addition, a punishment contingency ({punisher}) was "
             f"superimposed on changeover responses only."
         )
@@ -142,7 +145,7 @@ def _visit_overlay(
             f"加えて、{punisher}スケジュールに従って罰刺激が重畳された。"
         )
     return (
-        f"Responses were reinforced under a {baseline} schedule. "
+        f"Responses were reinforced under {article(baseline)} {baseline} schedule. "
         f"In addition, a punishment contingency ({punisher}) "
         f"was superimposed on the baseline schedule."
     )
@@ -158,8 +161,8 @@ def _visit_interpolate(
         refs.cite_if_known("ferster_skinner_1957")
     if len(components) < 2:
         return ""
-    background = format_component(components[0], style=style, first_mention=False)
-    interp = format_component(components[1], style=style, first_mention=False)
+    background = format_component(components[0], style=style, alone=True)
+    interp = format_component(components[1], style=style, alone=True)
     count = params.get("count", {}).get("value")
     onset = params.get("onset") or {}
     onset_str = ""
@@ -178,7 +181,7 @@ def _visit_interpolate(
             pieces.append(f"{interp}スケジュールによる挿入ブロックが実施された。")
         return "".join(pieces)
 
-    parts = [f"Responses were maintained on a {background} baseline."]
+    parts = [f"Responses were maintained on {article(background)} {background} baseline."]
     block = f"an interpolated block of {interp}"
     if onset_str:
         block = f"After {onset_str}, {block}"

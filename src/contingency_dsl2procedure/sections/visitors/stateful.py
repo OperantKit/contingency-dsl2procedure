@@ -16,7 +16,8 @@ from __future__ import annotations
 from ...ast_types import ScheduleNode
 from ...references import ReferenceCollector
 from ...style import Style
-from ._common import decorate_leaf, fmt_val, format_duration
+from ._common import decorate_leaf, format_duration
+from ._names import ADJUSTED, format_quantity
 
 
 def visit_adjusting(
@@ -37,24 +38,13 @@ def visit_adjusting(
         else:
             refs.cite_if_known("ferster_skinner_1957")
 
-    target_labels_en = {
-        "delay": "reinforcement delay",
-        "ratio": "ratio requirement",
-        "amount": "reinforcer magnitude",
-    }
-    target_labels_ja = {
-        "delay": "強化遅延",
-        "ratio": "比率要件",
-        "amount": "強化子量",
-    }
-
-    start_str = _adj_value_str(start, style)
-    step_str = _adj_value_str(step, style)
-    min_str = _adj_value_str(adj_min, style) if adj_min else ""
-    max_str = _adj_value_str(adj_max, style) if adj_max else ""
+    label = ADJUSTED["ja" if style.locale == "ja" else "en"].get(target, target)
+    start_str = format_quantity(start, style)
+    step_str = format_quantity(step, style)
+    min_str = format_quantity(adj_min, style) if adj_min else ""
+    max_str = format_quantity(adj_max, style) if adj_max else ""
 
     if style.locale == "ja":
-        label = target_labels_ja.get(target, target)
         parts = [
             f"{label}を調整する調整スケジュールを使用した"
             f"（初期値 {start_str}、調整幅 {step_str}）。"
@@ -68,7 +58,6 @@ def visit_adjusting(
             parts.append(f"パラメータは{'、'.join(bounds)}に制約された。")
         base = "".join(parts)
     else:
-        label = target_labels_en.get(target, target)
         parts = [
             f"An adjusting schedule varied the {label} "
             f"(initial value {start_str}; step {step_str})."
@@ -115,15 +104,3 @@ def visit_interlocking(
             f"linearly with elapsed time since the previous reinforcer."
         )
     return decorate_leaf(base, node, style=style)
-
-
-# --- helpers -----------------------------------------------------------------
-
-def _adj_value_str(value: dict | None, style: Style) -> str:
-    if not value:
-        return ""
-    v = value.get("value")
-    unit = value.get("time_unit")
-    if unit:
-        return format_duration(v or 0, unit, style)
-    return fmt_val(v)

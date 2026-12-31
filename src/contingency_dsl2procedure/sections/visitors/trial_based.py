@@ -5,7 +5,14 @@ from __future__ import annotations
 from ...ast_types import ScheduleNode
 from ...references import ReferenceCollector
 from ...style import Style
-from ._common import decorate_leaf, format_component, format_duration, has_attached
+from ._common import decorate_leaf, format_duration
+from ._names import (
+    article,
+    format_component,
+    has_attached,
+    is_timeout,
+    spell_count,
+)
 
 
 def visit_trial_based(
@@ -34,7 +41,7 @@ def _mts(
     mts_type: str = node.get("mts_type", "arbitrary")
 
     iti_str = format_duration(iti, iti_unit, style)
-    comp_str = _spell_comparisons(comparisons, style)
+    comp_str = spell_count(comparisons, style)
     consequence_str = _describe_consequence(consequence, style)
     incorrect_str = _describe_incorrect(incorrect, style)
 
@@ -122,16 +129,6 @@ def _gonogo(
     return " ".join(pieces_en)
 
 
-def _spell_comparisons(n: int, style: Style) -> str:
-    if style.spell_numbers_below > 0 and n < style.spell_numbers_below:
-        words = {
-            2: "two", 3: "three", 4: "four", 5: "five",
-            6: "six", 7: "seven", 8: "eight", 9: "nine",
-        }
-        return words.get(n, str(n))
-    return str(n)
-
-
 def _describe_consequence(node: ScheduleNode, style: Style) -> str:
     plain = _describe_plain(node, style)
     if plain:
@@ -139,19 +136,14 @@ def _describe_consequence(node: ScheduleNode, style: Style) -> str:
     sched = format_component(node, style=style, first_mention=False)
     if style.locale == "ja":
         return f"{sched}スケジュールに従って強化された"
-    return f"were reinforced under {_article(sched)} {sched} schedule"
+    return f"were reinforced under {article(sched)} {sched} schedule"
 
 
 def _describe_incorrect(node: ScheduleNode, style: Style) -> str:
     plain = _describe_plain(node, style)
     if plain:
         return plain
-    # A fixed time after an error is a timeout; the engines reject VT and RT.
-    if (
-        node.get("domain") == "T"
-        and node.get("dist") == "F"
-        and not has_attached(node)
-    ):
+    if is_timeout(node):
         dur = format_duration(node.get("value", 0), node.get("time_unit", "s"), style)
         if style.locale == "ja":
             return f"{dur}のタイムアウトが設定された"
@@ -159,7 +151,7 @@ def _describe_incorrect(node: ScheduleNode, style: Style) -> str:
     sched = format_component(node, style=style, first_mention=False)
     if style.locale == "ja":
         return f"{sched}スケジュールが適用された"
-    return f"were followed by {_article(sched)} {sched} schedule"
+    return f"were followed by {article(sched)} {sched} schedule"
 
 
 def _describe_plain(node: ScheduleNode, style: Style) -> str:
@@ -176,7 +168,3 @@ def _describe_plain(node: ScheduleNode, style: Style) -> str:
             return "プログラムされた結果は呈示されなかった（消去）"
         return "had no programmed consequences (extinction)"
     return ""
-
-
-def _article(name: str) -> str:
-    return "an" if name.startswith(("exponential", "extinction")) else "a"

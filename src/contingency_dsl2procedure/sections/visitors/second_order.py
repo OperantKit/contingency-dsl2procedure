@@ -6,7 +6,8 @@ from ...ast_types import ScheduleNode
 from ...references import ReferenceCollector
 from ...style import Style
 from ...vocabulary import format_atomic_abbrev, format_atomic_full
-from ._common import decorate_leaf, format_component
+from ._common import decorate_leaf
+from ._names import format_component
 
 
 def visit_second_order(

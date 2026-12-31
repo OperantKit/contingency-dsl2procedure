@@ -16,6 +16,7 @@ from ...ast_types import ScheduleNode
 from ...references import ReferenceCollector
 from ...style import Style
 from ._common import decorate_leaf, format_duration
+from ._names import AVOIDANCE_MODES
 
 
 def visit_aversive(
@@ -86,18 +87,12 @@ def _discrim_av(
             extra_ja = f"、最大 US {max_str}"
 
     if style.locale == "ja":
-        mode_ja = {
-            "fixed": "固定持続",
-            "response_terminated": "反応終端",
-        }.get(mode, mode)
+        mode_ja = AVOIDANCE_MODES["ja"].get(mode, mode)
         return (
             f"弁別回避手続き（{mode_ja}モード）が使用された"
             f"（CS-US 間隔 {csus_str}、試行間間隔 {iti_str}{extra_ja}）。"
         )
-    mode_en = {
-        "fixed": "fixed-duration",
-        "response_terminated": "response-terminated",
-    }.get(mode, mode)
+    mode_en = AVOIDANCE_MODES["en"].get(mode, mode)
     return (
         f"A discriminated avoidance procedure ({mode_en} mode) was in effect "
         f"with a {csus_str} CS-US interval and a {iti_str} intertrial interval{extra_en}."

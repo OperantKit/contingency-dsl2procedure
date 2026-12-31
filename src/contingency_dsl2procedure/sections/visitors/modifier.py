@@ -11,7 +11,8 @@ from __future__ import annotations
 from ...ast_types import ScheduleNode
 from ...references import ReferenceCollector
 from ...style import Style
-from ._common import decorate_leaf, fmt_val, format_component, pr_parts
+from ._common import decorate_leaf, fmt_val
+from ._names import article, format_component, pr_parts
 
 
 def visit_modifier(
@@ -28,7 +29,9 @@ def visit_modifier(
         return _lag(node, style, refs)
     if modifier == "Repeat":
         inner = node.get("inner", {})
-        inner_desc = format_component(inner, style=style, first_mention=first_mention)
+        inner_desc = format_component(
+            inner, style=style, first_mention=first_mention, alone=True,
+        )
         n = int(node.get("value", 1))
         if style.locale == "ja":
             return f"{inner_desc}スケジュールを{n}回反復する手続きに従って反応が強化された。"
@@ -90,9 +93,8 @@ def _pr(node: ScheduleNode, style: Style, refs: ReferenceCollector | None) -> st
     step_name, params_str = pr_parts(node, style)
     if style.locale == "ja":
         return f"{step_name}漸進比率スケジュール{params_str}に従って反応が強化された。"
-    article = "an" if step_name == "exponential" else "a"
     return (
-        f"Responses were reinforced under {article} {step_name} "
+        f"Responses were reinforced under {article(step_name)} {step_name} "
         f"progressive-ratio schedule{params_str}."
     )
 

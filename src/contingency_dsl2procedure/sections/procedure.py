@@ -28,10 +28,10 @@ from .visitors import describe_schedule
 from .visitors._common import (
     describe_annotations,
     fmt_val,
-    format_component,
     format_duration,
     humanize,
 )
+from .visitors._names import expand_bindings, format_component
 
 
 def _program_annotations(program: ProgramNode) -> list[dict]:
@@ -83,6 +83,8 @@ def _render_program(
         return ""
 
     bindings = _collect_bindings(program)
+    schedule = expand_bindings(schedule, bindings)
+    program = {**program, "schedule": schedule}
 
     sentences: list[str] = []
 
@@ -213,7 +215,7 @@ def _describe_phase(
             parts.append("no schedule was in effect.")
     else:
         desc = describe_schedule(
-            schedule, style=style, refs=refs,
+            expand_bindings(schedule, bindings or {}), style=style, refs=refs,
             first_mention=(index == 0), bindings=bindings,
         )
         if desc:

@@ -74,7 +74,6 @@ print(compile_method(schedule, style="jaba").procedure)
 
 - It writes what the expression and its annotations say. Add the rest by hand.
 - `@deprivation` writes the hours and what was withheld. Add body weights by hand: `@body_weight` is left out of the text.
-- Inside a compound schedule, some components are dropped from the sentence: adjusting and interlocking schedules, avoidance and escape, and names bound with `let`. Read the text against the expression.
 - Schedules defined by an imported module are refused with `UnsupportedModuleError`.
 
 ## More
