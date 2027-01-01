@@ -118,7 +118,8 @@ def _body_weight(level: str, params: dict, ja: bool) -> str:
     if ja:
         margin = f"（±{tolerance}）" if tolerance else ""
         of = {"free-feeding": "自由摂食時"}.get(basis.lower(), basis)
-        return f"被験体の体重を{f'{of}体重の' if of else ''}{level}{margin}に維持した。"
+        base = f"{of}体重の" if of else ""
+        return f"被験体の体重を{base}{level}{margin}に維持した。"
     margin = f" (±{tolerance})" if tolerance else ""
     if basis:
         return f"The subjects were maintained at {level} of their {basis} body weights{margin}."
@@ -182,14 +183,16 @@ def _feeder(name: str, params: dict, ja: bool) -> str:
     ]
     if ja:
         inside = "、".join(f"{label}：{text}" for label, text in details if text)
-        return f"強化子の呈示には{name}{f'（{inside}）' if inside else ''}を使用した。"
+        inside = f"（{inside}）" if inside else ""
+        return f"強化子の呈示には{name}{inside}を使用した。"
     texts = [f"{label}: {text}" for label, text in details if text]
     if name[0].islower():
         device = f"{_article(name)} {name}"
     else:  # a model, not a kind of device
         device = "a feeder"
         texts.insert(0, name)
-    return f"Reinforcers were delivered by {device}{f' ({'; '.join(texts)})' if texts else ''}."
+    inside = f" ({'; '.join(texts)})" if texts else ""
+    return f"Reinforcers were delivered by {device}{inside}."
 
 
 def _retracted(name: str, during: str, scope: str, ja: bool) -> str:
