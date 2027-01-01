@@ -11,6 +11,8 @@ from ._names import (
     format_component,
     has_attached,
     is_timeout,
+    mts_correction,
+    mts_delay,
     spell_count,
 )
 
@@ -44,30 +46,64 @@ def _mts(
     comp_str = spell_count(comparisons, style)
     consequence_str = _describe_consequence(consequence, style)
     incorrect_str = _describe_incorrect(incorrect, style)
+    delay = mts_delay(node, style)
+    correction = _describe_correction(node, style)
 
     if style.locale == "ja":
         type_label = "同一" if mts_type == "identity" else "任意"
+        label = (
+            f"遅延{type_label}見本合わせ（DMTS）" if delay
+            else f"{type_label}見本合わせ（MTS）"
+        )
         sentences = [
-            f"{type_label}見本合わせ（MTS）手続きを使用し、"
+            f"{label}手続きを使用し、"
             f"各試行において{comp_str}個の比較刺激を呈示した。",
+            f"見本刺激の消失から比較刺激の呈示までの遅延は{delay}であった。" if delay else "",
             f"正反応に対しては{consequence_str}。",
             f"誤反応に対しては{incorrect_str}。",
+            correction,
             f"試行間間隔は{iti_str}であった。",
         ]
     else:
         type_label = "identity" if mts_type == "identity" else "arbitrary"
+        name, abbreviation = (
+            ("delayed matching-to-sample", "DMTS") if delay
+            else ("matching-to-sample", "MTS")
+        )
         label = (
-            f"An {type_label} matching-to-sample (MTS) procedure"
+            f"An {type_label} {name} ({abbreviation}) procedure"
             if first_mention
-            else "The MTS procedure"
+            else f"The {abbreviation} procedure"
         )
         sentences = [
             f"{label} was used with {comp_str} comparison stimuli.",
+            f"A {delay} delay separated sample offset from comparison onset."
+            if delay else "",
             f"Correct responses {consequence_str}.",
             f"Incorrect responses {incorrect_str}.",
+            correction,
             f"A {iti_str} inter-trial interval separated successive trials.",
         ]
-    return " ".join(sentences)
+    return " ".join(sentence for sentence in sentences if sentence)
+
+
+def _describe_correction(node: ScheduleNode, style: Style) -> str:
+    """How a trial is repeated after an error; empty without a correction."""
+    mode, limit = mts_correction(node)
+    if not mode:
+        return ""
+    if style.locale == "ja":
+        if mode == "unlimited":
+            return "誤反応の後は、正反応が生じるまで同じ試行を繰り返した（修正試行）。"
+        return f"誤反応の後は、同じ試行を最大{limit}回繰り返した（修正試行）。"
+    if mode == "unlimited":
+        extent = "until a correct response occurred"
+    else:
+        extent = "once" if limit == 1 else f"up to {limit} times"
+    return (
+        f"After an incorrect response, the same trial was repeated {extent} "
+        "(correction procedure)."
+    )
 
 
 def _gonogo(

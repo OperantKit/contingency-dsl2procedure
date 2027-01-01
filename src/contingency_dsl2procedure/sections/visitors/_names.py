@@ -285,11 +285,33 @@ def _aversive_name(node: ScheduleNode, style: Style) -> str:
     return f"{name}（{'、'.join(parts)}）" if ja else f"{name} ({', '.join(parts)})"
 
 
+def mts_delay(node: ScheduleNode, style: Style) -> str:
+    """The retention interval of ``MTS``; empty when the sample stays on.
+
+    ``delay=0s`` is the same procedure as no delay.
+    """
+    delay = node.get("delay")
+    return format_duration(delay, node.get("delay_unit", "s"), style) if delay else ""
+
+
+def mts_correction(node: ScheduleNode) -> tuple[str, int]:
+    """The correction mode of ``MTS`` and its limit (0 for none).
+
+    ``correction=false`` is the same procedure as no correction: the mode is empty.
+    """
+    correction = node.get("correction") or {}
+    mode = correction.get("mode", "disabled")
+    if mode == "disabled":
+        return "", 0
+    return mode, int(correction.get("limit", 0))
+
+
 def _trial_based_name(node: ScheduleNode, style: Style) -> str:
     ja = style.locale == "ja"
     extinction = {"type": "Special", "kind": "EXT"}
     incorrect = node.get("incorrect", extinction)
     outcomes = [("consequence", node.get("consequence", {}))]
+    mode = correction = ""
     if node.get("trial_type") == "MTS":
         n = spell_count(node.get("comparisons", 3), style)
         identity = node.get("mts_type") == "identity"
@@ -299,6 +321,21 @@ def _trial_based_name(node: ScheduleNode, style: Style) -> str:
         else:
             name = f"{'identity' if identity else 'arbitrary'} matching-to-sample"
             parts = [f"{n} comparison stimuli"]
+        delay = mts_delay(node, style)
+        if delay:
+            parts.append(
+                f"見本刺激の消失後の遅延 {delay}" if ja
+                else f"{delay} delay from sample offset"
+            )
+        mode, limit = mts_correction(node)
+        if mode == "unlimited":
+            correction = (
+                "正反応まで修正試行" if ja else "correction trials until correct"
+            )
+        elif ja:
+            correction = f"修正試行 最大{limit}回"
+        else:
+            correction = f"up to {limit} correction trial{'' if limit == 1 else 's'}"
         labels = {
             "consequence": "正反応" if ja else "correct responses",
             "incorrect": "誤反応" if ja else "incorrect responses",
@@ -323,6 +360,8 @@ def _trial_based_name(node: ScheduleNode, style: Style) -> str:
             else _error_outcome(outcome, style)
         )
         parts.append(f"{labels[key]}: {what}")
+    if mode:
+        parts.append(correction)
     iti = format_duration(node.get("ITI", 0), node.get("ITI_unit", "s"), style)
     parts.append(f"試行間間隔 {iti}" if ja else f"{iti} inter-trial interval")
     inside = _in_parentheses(parts, style)
