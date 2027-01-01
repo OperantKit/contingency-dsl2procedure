@@ -6,6 +6,8 @@ Consumes program_annotations:
     {"keyword": "n", "positional": 6}
     {"keyword": "deprivation", "params": {"hours": 23, "target": "food"}}
     {"keyword": "history", "positional": "naive"}
+
+and those of ``describe_subject``: sex, age, body weight, housing, prefeeding.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from ..ast_types import ProgramNode
 from ..references import ReferenceCollector
 from ..style import JEAB, Style
 from .annotation_expander import expand_bundled_annotations
+from .method_annotations import describe_subject, program_annotations
 
 
 def render_subjects(
@@ -23,8 +26,13 @@ def render_subjects(
 ) -> str:
     """Generate the Subjects subsection from program-level annotations."""
     attrs = _extract_subject_attrs(program)
-    if not attrs:
-        return ""
+    human = attrs.get("species") == "human" or "population" in attrs
+    described: dict[str, list[str]] = {}
+    for ann in program_annotations(program):
+        # The first one counts, as for the species.
+        described.setdefault(
+            ann.get("keyword", ""), describe_subject(ann, style, human=human),
+        )
 
     species = attrs.get("species", "")
     strain = attrs.get("strain", "")
@@ -42,10 +50,14 @@ def render_subjects(
 
     if n is not None or species:
         sentences.append(_build_subject_sentence(n, strain, species, style))
+    for keyword in ("sex", "age", "body_weight"):
+        sentences.extend(described.get(keyword, []))
     if deprivation:
         s = _build_deprivation_sentence(deprivation, style)
         if s:
             sentences.append(s)
+    for keyword in ("prefeeding", "housing"):
+        sentences.extend(described.get(keyword, []))
     if history:
         s = _build_history_sentence(history, species, style)
         if s:

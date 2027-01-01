@@ -7,6 +7,9 @@
 - 単一のスケジュール (FR、VR、RR、FI、VI、RI、FT、VT、RT、および EXT/CRF)、複合スケジュール (`Conc`、`Alt`、`Conj`、`Chain`、`Tand`、`Mult`、`Mix`、`Overlay`、`Interpolate`)、DRL / DRH / DRO、累進比率、二次スケジュール、制限時間、嫌悪性の手続き、調整スケジュールと連動スケジュール、見本合わせと go/no-go、レスポンデントの手続き、複数フェーズのデザイン。
 - 切り替え遅延、固定比率の切替、ブラックアウト、制限時間、強化遅延は文として書かれます。
 - `Mult` と `Chain` の成分は、それぞれ異なる外受容性の弁別刺激で信号されたと書かれ、`Mix` と `Tand` の成分は信号されなかったと書かれます。
+- 被験体：`@species`、`@strain`、`@n`、`@sex`、`@age`、`@body_weight`、`@deprivation`、`@prefeeding`、`@housing`、`@history`。装置：`@chamber`、`@operandum`、`@feeder`、`@retracted`、`@interface`、`@hardware`。
+- 手続き：`@pretraining`、`@reinforcer` とその `clock_resume`、`@signal`、`@post_blackout`、`@random_timer`、`@components`、`@session_days`、`@session_end`、`@exposures`、`@counterbalance` など。フェーズに付けた注釈は、そのフェーズの所に同じ文で書かれます。
+- 注釈の中の自由な文は、日本語の文章でもそのまま書かれます。複合スケジュールの中の 1 つの成分に付けた注釈は、文に出ません。
 - `compile_paper` は複数の実験を含む論文全体を扱います。`register_style` と `register_citation_format` で、独自の雑誌の書き方や文献の形式を加えられます。
 
 ## 辞書から始める

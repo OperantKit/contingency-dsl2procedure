@@ -17,6 +17,7 @@ from ..ast_types import ProgramNode
 from ..references import ReferenceCollector
 from ..style import JEAB, Style
 from .annotation_expander import expand_bundled_annotations
+from .method_annotations import describe_apparatus, program_annotations
 
 
 def render_apparatus(
@@ -26,9 +27,6 @@ def render_apparatus(
 ) -> str:
     """Generate the Apparatus subsection from annotations."""
     attrs = _extract_apparatus_attrs(program)
-    if not attrs:
-        return ""
-
     sentences: list[str] = []
 
     chamber = attrs.get("chamber")
@@ -38,6 +36,9 @@ def render_apparatus(
     operanda = attrs.get("operanda", [])
     if operanda:
         sentences.append(_build_operanda_sentence(operanda, style))
+
+    for ann in program_annotations(program):
+        sentences.extend(describe_apparatus(ann, style))
 
     interface = attrs.get("interface")
     if interface:

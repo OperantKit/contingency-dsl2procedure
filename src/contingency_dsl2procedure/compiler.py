@@ -24,6 +24,8 @@ from .ast_types import ProgramNode, RootNode
 from .model import MethodSection
 from .references import Reference, ReferenceCollector
 from .sections import render_apparatus, render_procedure, render_subjects
+from .sections.annotation_expander import expand_bundled_annotations
+from .sections.method_annotations import clock_unit, with_units
 from .style import JEAB, Style, get_style
 
 
@@ -241,6 +243,19 @@ def _compile_single(
     style: Style,
     extra_references: list[Reference] | None,
 ) -> MethodSection:
+    annotations = expand_bundled_annotations(
+        list(program.get("program_annotations", []) or [])
+    )
+    unit = clock_unit(annotations)
+    program = with_units({**program, "program_annotations": annotations}, unit)
+    if phase_sequence is not None:
+        shared = expand_bundled_annotations(
+            list(phase_sequence.get("shared_annotations", []) or [])
+        )
+        phase_sequence = with_units(
+            {**phase_sequence, "shared_annotations": shared}, unit,
+        )
+
     refs = ReferenceCollector()
     if extra_references:
         for ref in extra_references:

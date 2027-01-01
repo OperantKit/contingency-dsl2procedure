@@ -73,7 +73,7 @@ print(compile_method(schedule, style="jaba").procedure)
 ## Before you submit
 
 - It writes what the expression and its annotations say. Add the rest by hand.
-- `@deprivation` writes the hours and what was withheld. Add body weights by hand: `@body_weight` is left out of the text.
+- `@deprivation` writes the hours and what was withheld, and `@body_weight` writes the body weight. A body weight that is not declared is not in the text.
 - Schedules defined by an imported module are refused with `UnsupportedModuleError`.
 
 ## More

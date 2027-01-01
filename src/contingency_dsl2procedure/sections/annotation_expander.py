@@ -30,12 +30,20 @@ _BUNDLED_KEYS: dict[str, dict[str, str]] = {
         "n": "positional",
         "deprivation": "params",
         "history": "positional",
+        "body_weight": "positional",
+        "sex": "positional",
+        "age": "positional",
+        "housing": "positional",
+        "prefeeding": "params",
+        "pretraining": "params",
     },
     "apparatus": {
         "chamber": "positional",
         "operandum": "positional",
         "interface": "positional",
         "hardware": "positional",
+        "feeder": "positional",
+        "retracted": "positional",
     },
 }
 

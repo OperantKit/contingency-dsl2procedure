@@ -73,7 +73,7 @@ print(compile_method(schedule, style="jaba").procedure)
 ## 投稿する前に
 
 - 書くのは式と注釈にあることです。残りは手で書き足してください。
-- `@deprivation` から書くのは、制限した時間と対象です。体重は手で書き足してください。`@body_weight` は文に出ません。
+- `@deprivation` から書くのは、制限した時間と対象です。体重は `@body_weight` から書きます。宣言していない体重は文に出ません。
 - import したモジュールが定義するスケジュールは、`UnsupportedModuleError` で断ります。
 
 ## さらに詳しく

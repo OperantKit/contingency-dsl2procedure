@@ -7,6 +7,9 @@
 - Atomic schedules (FR, VR, RR, FI, VI, RI, FT, VT, RT, and EXT/CRF), compound schedules (`Conc`, `Alt`, `Conj`, `Chain`, `Tand`, `Mult`, `Mix`, `Overlay`, `Interpolate`), DRL / DRH / DRO, progressive ratio, second-order schedules, limited hold, aversive procedures, adjusting and interlocking schedules, matching-to-sample and go/no-go, respondent procedures, and multi-phase designs.
 - Changeover delay, fixed-ratio changeover, limited hold, blackout, and reinforcement delay are written as sentences.
 - `Mult` and `Chain` components are described as signaled by distinct exteroceptive discriminative stimuli; `Mix` and `Tand` components as unsignaled.
+- Subjects: `@species`, `@strain`, `@n`, `@sex`, `@age`, `@body_weight`, `@deprivation`, `@prefeeding`, `@housing`, `@history`. Apparatus: `@chamber`, `@operandum`, `@feeder`, `@retracted`, `@interface`, `@hardware`.
+- Procedure: `@pretraining`, `@reinforcer` with its `clock_resume`, `@signal`, `@post_blackout`, `@random_timer`, `@components`, `@session_days`, `@session_end`, `@exposures`, `@counterbalance`, and others. An annotation of a phase is written with that phase, in the same words.
+- Free text in an annotation is written as it is, also in Japanese. An annotation attached to one component inside a compound schedule is not written.
 - `compile_paper` handles a whole paper with several experiments. `register_style` and `register_citation_format` add your own journal style or citation format.
 
 ## Starting from a dictionary

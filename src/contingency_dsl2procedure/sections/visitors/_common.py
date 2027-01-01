@@ -158,9 +158,11 @@ def _render_schedule_annotation(ann: dict, style: Style) -> str:
 
     if kw == "context":
         ctx = str(positional or "")
+        cues = params.get("cues")
         if style.locale == "ja":
-            return f"文脈{ctx}で実施された。"
-        return f"The procedure was conducted in context {ctx}."
+            return f"文脈{ctx}{f'（{cues}）' if cues else ''}で実施された。"
+        cue_part = f" (cues: {cues})" if cues else ""
+        return f"The procedure was conducted in context {ctx}{cue_part}."
 
     if kw == "brief":
         if positional == "none":

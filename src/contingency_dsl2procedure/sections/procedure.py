@@ -24,21 +24,22 @@ from ..ast_types import (
 from ..references import ReferenceCollector
 from ..style import JEAB, Style
 from .annotation_expander import expand_bundled_annotations
+from .method_annotations import (
+    describe_apparatus,
+    describe_pretraining,
+    describe_procedure,
+    describe_subject,
+    program_annotations as _program_annotations,
+)
 from .visitors import describe_schedule
 from .visitors._common import (
+    _render_schedule_annotation,
     describe_annotations,
     fmt_val,
     format_duration,
     humanize,
 )
 from .visitors._names import expand_bindings, format_component
-
-
-def _program_annotations(program: ProgramNode) -> list[dict]:
-    """Return program_annotations with bundled shapes expanded."""
-    return expand_bundled_annotations(
-        list(program.get("program_annotations", []) or [])
-    )
 
 
 def render_procedure(
@@ -87,6 +88,8 @@ def _render_program(
     program = {**program, "schedule": schedule}
 
     sentences: list[str] = []
+    for ann in _program_annotations(program):
+        sentences.extend(describe_pretraining(ann, style))
 
     # 1. Core schedule description (delegated to visitors)
     desc = describe_schedule(
@@ -104,9 +107,13 @@ def _render_program(
 
     # 3. Schedule-level annotations (attached to the root schedule node)
     sentences.extend(describe_annotations(schedule, style=style))
+    for ann in schedule.get("annotations", []) or []:
+        sentences.extend(describe_procedure(ann, style, scope="schedule"))
 
     # 4. Per-component details derived from program-level annotations
     sentences.extend(_describe_components(program, style, refs))
+    for ann in _program_annotations(program):
+        sentences.extend(describe_procedure(ann, style))
 
     # 5. Temporal parameters from procedure-temporal annotations
     sentences.extend(_describe_temporal(program, style, refs))
@@ -151,11 +158,15 @@ def _render_phase_sequence(
         "program_annotations": shared_anns,
         "param_decls": shared_decls,
     }
+    for ann in shared_anns:
+        sentences.extend(describe_pretraining(ann, style))
     sentences.extend(_describe_temporal(pseudo_program, style, refs))
     sentences.extend(_describe_measurement(pseudo_program, style, refs))
     sentences.extend(_describe_trial_structure(pseudo_program, style, refs))
     sentences.extend(_describe_context(pseudo_program, style))
     sentences.extend(_describe_components(pseudo_program, style, refs))
+    for ann in shared_anns:
+        sentences.extend(describe_procedure(ann, style))
     sentences.extend(_describe_composed(pseudo_program, style))
 
     # Narrate each phase. PhaseSequence bindings live on each Phase
@@ -222,14 +233,10 @@ def _describe_phase(
             parts.append(desc if style.locale == "ja" else _continue_sentence(desc))
 
     # Phase-level annotations
-    anns_sentences = []
-    for ann in phase.get("phase_annotations", []) or []:
-        from .visitors._common import _render_schedule_annotation
-        s = _render_schedule_annotation(ann, style)
-        if s:
-            anns_sentences.append(s)
-    if anns_sentences:
-        parts.extend(anns_sentences)
+    for ann in expand_bundled_annotations(
+        list(phase.get("phase_annotations", []) or [])
+    ):
+        parts.extend(_describe_phase_annotation(ann, style, refs))
 
     # Phase termination criterion
     crit = phase.get("criterion")
@@ -237,6 +244,26 @@ def _describe_phase(
         parts.append(_render_criterion(crit, style))
 
     return " ".join(parts).strip()
+
+
+def _describe_phase_annotation(
+    ann: dict, style: Style, refs: ReferenceCollector | None,
+) -> list[str]:
+    """The sentences of an annotation of a phase, worded as for a whole program."""
+    sentence = _render_schedule_annotation(ann, style)
+    alone: ProgramNode = {"program_annotations": [ann]}
+    sentences = [sentence] if sentence else [
+        *_describe_temporal(alone, style, refs),
+        *_describe_measurement(alone, style, refs),
+        *_describe_trial_structure(alone, style, refs),
+        *_describe_composed(alone, style),
+    ]
+    return [
+        *sentences,
+        *describe_subject(ann, style),
+        *describe_apparatus(ann, style, scope="phase"),
+        *describe_procedure(ann, style, scope="phase"),
+    ]
 
 
 def _render_criterion(crit: dict, style: Style) -> str:
