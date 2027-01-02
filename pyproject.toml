@@ -16,7 +16,7 @@ dependencies = []
 test = ["pytest>=8", "pytest-cov", "operantkit-contingency-dsl-py>=0.1.1,<0.2"]
 
 [project.scripts]
-contingency-dsl2procedure = "contingency_dsl2procedure.cli:main"
+operantkit-method = "contingency_dsl2procedure.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/OperantKit"

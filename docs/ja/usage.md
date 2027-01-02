@@ -66,7 +66,7 @@ contingency-dsl-py を入れてあれば、`to_dict(parse("Conc(VI 30-s, VI 60-s
 同じ処理をコマンドラインから実行できます。入力は構文解析済みの辞書を入れた JSON ファイルか、標準入力を表す `-` です。
 
 ```bash
-contingency-dsl2procedure ast.json --style jaba --output method.md
+operantkit-method ast.json --style jaba --output method.md
 ```
 
 `--heading-level` で Markdown の見出しの深さを、`--all-experiments` で論文の最初の実験だけでなく全実験を出力するよう指定できます。

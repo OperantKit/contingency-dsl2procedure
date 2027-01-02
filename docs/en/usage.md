@@ -66,7 +66,7 @@ With contingency-dsl-py installed, `to_dict(parse("Conc(VI 30-s, VI 60-s, COD=2-
 The same compiler runs from the command line. The input is a JSON file with the parsed dictionary, or `-` for standard input:
 
 ```bash
-contingency-dsl2procedure ast.json --style jaba --output method.md
+operantkit-method ast.json --style jaba --output method.md
 ```
 
 `--heading-level` sets the Markdown heading depth, and `--all-experiments` renders every experiment of a paper instead of only the first.

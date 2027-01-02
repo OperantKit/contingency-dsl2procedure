@@ -32,7 +32,7 @@ print(method.procedure)
 print([ref.key for ref in method.references])  # ['fleshler_hoffman_1962', 'herrnstein_1961']
 ```
 
-`compile_method` returns a `MethodSection` with `subjects`, `apparatus`, `procedure`, and `references`; `method.to_text()` renders the whole section as Markdown. `compile_paper` handles multi-experiment `Paper` roots. The `contingency-dsl2procedure INPUT [--style jeab|jaba] [--output PATH]` command does the same from a JSON file or stdin. To start from DSL text, produce the dict with `to_dict(parse(source))` from contingency-dsl-py.
+`compile_method` returns a `MethodSection` with `subjects`, `apparatus`, `procedure`, and `references`; `method.to_text()` renders the whole section as Markdown. `compile_paper` handles multi-experiment `Paper` roots. The `operantkit-method INPUT [--style jeab|jaba] [--output PATH]` command does the same from a JSON file or stdin. To start from DSL text, produce the dict with `to_dict(parse(source))` from contingency-dsl-py.
 
 ## Docs
 
